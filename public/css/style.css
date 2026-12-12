@@ -913,6 +913,150 @@ td { font-weight: 700; color: var(--ink); }
   .hero-copy h1 { font-size: 46px; }
 }
 
+/* New Year holiday announcement */
+.holiday-banner {
+  position: relative;
+  z-index: 2;
+  padding: 18px 0 6px;
+}
+.holiday-banner__card {
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto;
+  padding: 22px 24px 20px;
+  border-radius: 22px;
+  color: #f7fbff;
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(212, 23, 44, 0.28), transparent 55%),
+    radial-gradient(90% 80% at 100% 0%, rgba(143, 197, 235, 0.35), transparent 50%),
+    linear-gradient(135deg, #132a5c 0%, #1c3e8a 48%, #163472 100%);
+  box-shadow: 0 18px 40px rgba(18, 42, 92, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  animation: holiday-card-in 0.7s ease both;
+}
+.holiday-banner__decor {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.holiday-flake {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
+  animation: holiday-flake 7s ease-in-out infinite;
+}
+.holiday-flake--1 { top: 16%; left: 8%; animation-delay: 0s; }
+.holiday-flake--2 { top: 28%; right: 12%; width: 6px; height: 6px; animation-delay: 1.2s; }
+.holiday-flake--3 { bottom: 22%; left: 18%; width: 5px; height: 5px; animation-delay: 2.1s; }
+.holiday-flake--4 { top: 18%; left: 58%; width: 7px; height: 7px; animation-delay: 0.7s; }
+.holiday-ornament {
+  position: absolute;
+  top: 0;
+  width: 56px;
+  height: 4px;
+  border-radius: 0 0 8px 8px;
+  background: linear-gradient(90deg, #f4d58a, #fff4d0, #f4d58a);
+  box-shadow: 0 8px 18px rgba(244, 213, 138, 0.25);
+}
+.holiday-ornament--left { left: 18px; }
+.holiday-ornament--right { right: 18px; }
+.holiday-ornament::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff8e4, #e2b34a);
+  transform: translateX(-50%);
+  box-shadow: 0 0 12px rgba(244, 213, 138, 0.55);
+  animation: holiday-glow 2.4s ease-in-out infinite;
+}
+.holiday-banner__eyebrow {
+  position: relative;
+  margin: 0 0 10px;
+  color: #f4d58a;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.holiday-banner__message {
+  position: relative;
+  margin: 0;
+  max-width: 58ch;
+  font-size: clamp(16px, 2.4vw, 18px);
+  line-height: 1.55;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.96);
+}
+.holiday-banner__highlights {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.holiday-chip {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(6px);
+  animation: holiday-chip-in 0.75s ease both;
+}
+.holiday-chip--open { animation-delay: 0.12s; }
+.holiday-chip strong {
+  font-size: clamp(16px, 2.6vw, 19px);
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.holiday-chip span {
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+}
+.holiday-chip--closed {
+  background: linear-gradient(160deg, rgba(212, 23, 44, 0.34), rgba(255, 255, 255, 0.08));
+  border-color: rgba(255, 180, 188, 0.35);
+}
+.holiday-chip--closed span { color: #ffd0d6; }
+.holiday-chip--open {
+  background: linear-gradient(160deg, rgba(100, 188, 120, 0.28), rgba(255, 255, 255, 0.08));
+  border-color: rgba(180, 235, 195, 0.35);
+}
+.holiday-chip--open span { color: #c9f0d3; }
+
+@keyframes holiday-card-in {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes holiday-chip-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes holiday-flake {
+  0%, 100% { transform: translateY(0) scale(1); opacity: 0.55; }
+  50% { transform: translateY(10px) scale(1.15); opacity: 1; }
+}
+@keyframes holiday-glow {
+  0%, 100% { opacity: 0.7; filter: brightness(1); }
+  50% { opacity: 1; filter: brightness(1.25); }
+}
+
+@media (max-width: 640px) {
+  .holiday-banner { padding: 14px 0 2px; }
+  .holiday-banner__card { padding: 18px 16px 16px; border-radius: 18px; }
+  .holiday-banner__highlights { grid-template-columns: 1fr; }
+  .holiday-ornament { width: 40px; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   * { transition: none !important; animation: none !important; }

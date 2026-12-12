@@ -23,7 +23,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700;800&family=Noto+Sans+Armenian:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=20261118">
+  <link rel="stylesheet" href="/css/style.css?v=20261212">
 </head>
 <body>
   <header class="site-header">
@@ -44,6 +44,33 @@
   </header>
 
   <main class="page">
+    <aside class="holiday-banner" role="status" aria-live="polite">
+      <div class="container">
+        <div class="holiday-banner__card">
+          <div class="holiday-banner__decor" aria-hidden="true">
+            <span class="holiday-flake holiday-flake--1"></span>
+            <span class="holiday-flake holiday-flake--2"></span>
+            <span class="holiday-flake holiday-flake--3"></span>
+            <span class="holiday-flake holiday-flake--4"></span>
+            <span class="holiday-ornament holiday-ornament--left"></span>
+            <span class="holiday-ornament holiday-ornament--right"></span>
+          </div>
+          <p class="holiday-banner__eyebrow" data-i18n="holidayEyebrow">Ամանորի ծանուցում</p>
+          <p class="holiday-banner__message" data-i18n="holidayMessage">Հարգելի՛ այցելուներ, տեղեկացնում ենք, որ դեկտեմբերի 25-ից մինչև հունվարի 4-ը ներառյալ կլինենք արձակուրդում։ Գրանցումներն ընդունվում են հունվարի 5-ի համար։ Շնորհավոր Ամանոր և Սուրբ Ծնունդ։</p>
+          <div class="holiday-banner__highlights">
+            <div class="holiday-chip holiday-chip--closed">
+              <strong data-i18n="holidayDates">Դեկտեմբերի 25 – Հունվարի 4</strong>
+              <span data-i18n="holidayClosed">արձակուրդ</span>
+            </div>
+            <div class="holiday-chip holiday-chip--open">
+              <strong data-i18n="holidayOpenDate">Հունվարի 5</strong>
+              <span data-i18n="holidayOpen">գրանցումների ընդունում</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
     <div class="container booking-layout" id="booking-view">
       <section class="booking-intro">
         <p class="eyebrow" data-i18n="nextVisit">Հաջորդ օրվա այց</p>
@@ -246,7 +273,7 @@
       }
     })();
   </script>
-  <script src="/js/i18n.js?v=20261118"></script>
+  <script src="/js/i18n.js?v=20261212"></script>
   <script src="/js/book.js?v=20261104b"></script>
 </body>
 </html>
