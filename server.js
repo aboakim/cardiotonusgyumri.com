@@ -48,6 +48,7 @@ const COPY = {
     tooManyTries: "Չափից շատ փորձ եղավ։ Մի քանի րոպեից կրկին փորձեք։",
     closedToday: "Հաջորդ օրվա գրանցումը բացվում է այսօր ժամը {time}-ին։",
     closedWeekend: "Վաղը աշխատանքային օր չէ։ Ընդունելությունը երկուշաբթիից ուրբաթ է, իսկ գրանցումը բացվում է նախորդ օրը ժամը {time}-ին։",
+    holidayBookingClosed: "Առցանց գրանցումը ժամանակավորապես փակ է։ Կբացվի հունվարի 3-ին՝ ժամը 19:00-ից (Հայաստանի ժամանակով)։",
     bookFail: "Գրանցումը չհաջողվեց։ Կրկին փորձեք։",
     confirmFail: "Հաստատումը չհաջողվեց։ Կրկին փորձեք։",
     cancelFail: "Չեղարկումը չհաջողվեց։",
@@ -84,6 +85,7 @@ const COPY = {
     tooManyTries: "Слишком много попыток. Попробуйте через несколько минут.",
     closedToday: "Запись на следующий день открывается сегодня в {time}.",
     closedWeekend: "Завтра нерабочий день. Приём с понедельника по пятницу, а запись открывается накануне в {time}.",
+    holidayBookingClosed: "Онлайн-запись временно закрыта. Откроется 3 января с 19:00 (по времени Армении).",
     bookFail: "Не удалось записать. Попробуйте ещё раз.",
     confirmFail: "Не удалось подтвердить. Попробуйте ещё раз.",
     cancelFail: "Не удалось отменить.",
@@ -132,6 +134,15 @@ const CODE_TTL_MS = 10 * 60 * 1000;
 const DATA_KEY = "cardiotonus:data";
 let writeChain = Promise.resolve();
 
+function nowDate() {
+  const raw = process.env.BOOKING_NOW;
+  if (raw) {
+    const forced = new Date(raw);
+    if (!Number.isNaN(forced.getTime())) return forced;
+  }
+  return new Date();
+}
+
 function calendarDate(offset = 0) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: TZ,
@@ -139,7 +150,7 @@ function calendarDate(offset = 0) {
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
-  }).formatToParts(new Date());
+  }).formatToParts(nowDate());
   const read = (type) => Number(parts.find((part) => part.type === type).value);
   let year = read("year");
   if (year >= 2400) year -= 543;
@@ -170,12 +181,41 @@ function yerevanHour() {
     timeZone: TZ,
     hour: "2-digit",
     hourCycle: "h23",
-  }).format(new Date());
+  }).format(nowDate());
   return Number(hour);
 }
 
 function bookingWindowOpen() {
   return yerevanHour() >= BOOKING_OPEN_HOUR;
+}
+
+function yerevanParts() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(nowDate());
+  const read = (type) => Number(parts.find((part) => part.type === type).value);
+  return {
+    year: read("year"),
+    month: read("month"),
+    day: read("day"),
+    hour: read("hour"),
+    minute: read("minute"),
+  };
+}
+
+// Online booking closed Dec 28 00:00 → Jan 3 18:59 (Asia/Yerevan); reopens Jan 3 19:00.
+function holidayBookingClosed() {
+  const { month, day, hour } = yerevanParts();
+  if (month === 12 && day >= 28) return true;
+  if (month === 1 && day >= 1 && day <= 2) return true;
+  if (month === 1 && day === 3 && hour < BOOKING_OPEN_HOUR) return true;
+  return false;
 }
 
 function openBooking() {
@@ -194,7 +234,7 @@ function yerevanMinutes() {
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
-  }).formatToParts(new Date());
+  }).formatToParts(nowDate());
   const read = (type) => parts.find((part) => part.type === type).value.padStart(2, "0");
   return `${read("hour")}:${read("minute")}`;
 }
@@ -533,6 +573,9 @@ async function sendSms(phone, text) {
 }
 
 function bookingRules(body, lang) {
+  if (holidayBookingClosed()) {
+    return { error: { status: 403, body: { error: text(lang, "holidayBookingClosed"), holidayClosed: true } } };
+  }
   const time = String(body.time || "");
   const date = String(body.date || "");
   if (!SLOTS.includes(time)) {
@@ -772,6 +815,24 @@ app.use((req, res, next) => {
 });
 
 app.get("/api/slots", async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
+  if (holidayBookingClosed()) {
+    return res.json({
+      date: "",
+      dateLabel: "",
+      today: calendarDate(0),
+      now: yerevanMinutes(),
+      open: false,
+      sameDay: false,
+      opensAt: bookingOpenLabel(),
+      closedMessage: text(req.lang, "holidayBookingClosed"),
+      holidayClosed: true,
+      capacity: SLOTS.length,
+      booked: 0,
+      slots: [],
+      preview: null,
+    });
+  }
   const target = openBooking();
   const data = await readData();
   const taken = busyTimes(data, target.date);
@@ -780,7 +841,6 @@ app.get("/api/slots", async (req, res) => {
     time,
     taken: taken.has(time) || (target.sameDay && time <= now),
   }));
-  res.setHeader("Cache-Control", "no-store");
   res.json({
     date: target.date,
     dateLabel: formatDate(target.date, req.lang),
@@ -790,6 +850,7 @@ app.get("/api/slots", async (req, res) => {
     sameDay: target.sameDay,
     opensAt: "",
     closedMessage: "",
+    holidayClosed: false,
     capacity: SLOTS.length,
     booked: slots.filter((slot) => slot.taken).length,
     slots,

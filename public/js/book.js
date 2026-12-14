@@ -107,11 +107,15 @@ function renderSlots() {
     eyebrow.textContent = I18N.t(visitKey);
   }
   if (!schedule.open && !previewOnly) {
-    countNode.textContent = schedule.opensAt ? I18N.t("opensAt", { time: schedule.opensAt }) : I18N.t("noReception");
+    countNode.textContent = schedule.holidayClosed
+      ? (schedule.closedMessage || I18N.t("opensAt", { time: schedule.opensAt || "19:00" }))
+      : schedule.opensAt
+        ? I18N.t("opensAt", { time: schedule.opensAt })
+        : I18N.t("noReception");
     legend.hidden = true;
     grid.hidden = true;
     bookingCard.hidden = true;
-    showError(slotsMessage, schedule.closedMessage);
+    showError(slotsMessage, schedule.holidayClosed ? "" : schedule.closedMessage);
     return;
   }
   legend.hidden = false;
