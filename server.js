@@ -48,7 +48,7 @@ const COPY = {
     tooManyTries: "Չափից շատ փորձ եղավ։ Մի քանի րոպեից կրկին փորձեք։",
     closedToday: "Հաջորդ օրվա գրանցումը բացվում է այսօր ժամը {time}-ին։",
     closedWeekend: "Վաղը աշխատանքային օր չէ։ Ընդունելությունը երկուշաբթիից ուրբաթ է, իսկ գրանցումը բացվում է նախորդ օրը ժամը {time}-ին։",
-    holidayBookingClosed: "Առցանց գրանցումը ժամանակավորապես փակ է։ Կբացվի հունվարի 3-ին՝ ժամը 19:00-ից (Հայաստանի ժամանակով)։",
+    holidayBookingClosed: "Գրանցումները ժամանակավորապես դադարեցված են։ Գրանցումները կվերսկսվեն 2027 թվականի հունվարի 3-ին՝ ժամը 19:00-ից",
     bookFail: "Գրանցումը չհաջողվեց։ Կրկին փորձեք։",
     confirmFail: "Հաստատումը չհաջողվեց։ Կրկին փորձեք։",
     cancelFail: "Չեղարկումը չհաջողվեց։",
@@ -85,7 +85,7 @@ const COPY = {
     tooManyTries: "Слишком много попыток. Попробуйте через несколько минут.",
     closedToday: "Запись на следующий день открывается сегодня в {time}.",
     closedWeekend: "Завтра нерабочий день. Приём с понедельника по пятницу, а запись открывается накануне в {time}.",
-    holidayBookingClosed: "Онлайн-запись временно закрыта. Откроется 3 января с 19:00 (по времени Армении).",
+    holidayBookingClosed: "Записи временно приостановлены. Запись возобновится 3 января 2027 года с 19:00",
     bookFail: "Не удалось записать. Попробуйте ещё раз.",
     confirmFail: "Не удалось подтвердить. Попробуйте ещё раз.",
     cancelFail: "Не удалось отменить.",
@@ -209,12 +209,12 @@ function yerevanParts() {
   };
 }
 
-// Online booking closed Dec 28 00:00 → Jan 3 18:59 (Asia/Yerevan); reopens Jan 3 19:00.
+// New registrations closed Dec 26 2026 00:00 → Jan 3 2027 18:59 (Asia/Yerevan); reopens Jan 3 19:00.
 function holidayBookingClosed() {
-  const { month, day, hour } = yerevanParts();
-  if (month === 12 && day >= 28) return true;
-  if (month === 1 && day >= 1 && day <= 2) return true;
-  if (month === 1 && day === 3 && hour < BOOKING_OPEN_HOUR) return true;
+  const { year, month, day, hour } = yerevanParts();
+  if (year === 2026 && month === 12 && day >= 26) return true;
+  if (year === 2027 && month === 1 && day >= 1 && day <= 2) return true;
+  if (year === 2027 && month === 1 && day === 3 && hour < BOOKING_OPEN_HOUR) return true;
   return false;
 }
 
@@ -731,6 +731,9 @@ async function moveMine(body, lang) {
 }
 
 async function createStaffBooking(body, lang) {
+  if (holidayBookingClosed()) {
+    return { status: 403, body: { error: text(lang, "holidayBookingClosed"), holidayClosed: true } };
+  }
   const date = normalizeIsoDate(body.date);
   const time = String(body.time || "");
   if (!date || !isWorkingDay(date)) {
